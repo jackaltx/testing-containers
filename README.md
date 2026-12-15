@@ -135,6 +135,10 @@ source ~/.secrets/testing-containers-registry.conf github
 ./build.sh -d debian -v 13
 ./build.sh -d rocky -v 9
 ./build.sh -d ubuntu -v 24
+
+# Refresh: pull the base and rebuild every layer, so packages are updated even when the
+# base image hasn't changed (otherwise podman reuses the cached layers)
+./build.sh -d rocky -v 9 -f
 ```
 
 ### Build for Gitea

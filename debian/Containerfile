@@ -84,6 +84,7 @@ RUN echo "umask 027" >> /etc/profile && \
     echo "TMOUT=900" >> /etc/profile && \
     echo "readonly TMOUT" >> /etc/profile
 
+
 # Verify final configuration
 RUN id jackaltx && \
     sudo -l -U jackaltx
