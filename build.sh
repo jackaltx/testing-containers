@@ -2,7 +2,9 @@
 set -e
 
 # Unified build script for testing containers
-# Usage: ./build.sh -d DISTRO -v VERSION
+# Usage: ./build.sh -d DISTRO -v VERSION [-f]
+#   -f  fresh: pull the base image and rebuild every layer (--pull=always --no-cache). Without
+#       it, an unchanged base reuses cached layers and the packages are not updated.
 # Examples:
 #   ./build.sh -d debian -v 12
 #   ./build.sh -d rocky -v 9
@@ -11,12 +13,14 @@ set -e
 # Parse command-line flags
 DISTRO=""
 VERSION=""
-while getopts "d:v:" opt; do
+FRESH_ARGS=()
+while getopts "d:v:f" opt; do
   case $opt in
     d) DISTRO=$OPTARG ;;
     v) VERSION=$OPTARG ;;
+    f) FRESH_ARGS=(--pull=always --no-cache) ;;
     *)
-      echo "Usage: $0 -d DISTRO -v VERSION" >&2
+      echo "Usage: $0 -d DISTRO -v VERSION [-f]   (-f: fresh base + no layer cache)" >&2
       echo "Examples:"
       echo "  $0 -d debian -v 12"
       echo "  $0 -d debian -v 13"
@@ -83,7 +87,7 @@ echo "$CONTAINER_TOKEN" | podman login "$REGISTRY_HOST" -u "$REGISTRY_USER" --pa
 # Build image with appropriate build args
 if [ "$CONTAINERFILE_DIR" = "debian" ]; then
   # Debian/Ubuntu: pass both DISTRO_BASE and DISTRO_VERSION
-  podman build \
+  podman build "${FRESH_ARGS[@]}" \
     --build-arg SSH_KEY="$SSH_KEY" \
     --build-arg DISTRO_BASE="$DISTRO_BASE" \
     --build-arg DISTRO_VERSION="$DISTRO_VERSION" \
@@ -92,7 +96,7 @@ if [ "$CONTAINERFILE_DIR" = "debian" ]; then
     "$CONTAINERFILE_DIR/"
 else
   # Rocky: only pass DISTRO_VERSION
-  podman build \
+  podman build "${FRESH_ARGS[@]}" \
     --build-arg SSH_KEY="$SSH_KEY" \
     --build-arg DISTRO_VERSION="$DISTRO_VERSION" \
     -t "$IMAGE_TAG" \

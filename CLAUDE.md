@@ -47,7 +47,7 @@ Each has:
 
 ```bash
 # Syntax
-./build.sh -d DISTRO -v VERSION
+./build.sh -d DISTRO -v VERSION [-f]   # -f: --pull=always --no-cache (refresh packages)
 
 # Examples
 ./build.sh -d debian -v 13
